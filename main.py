@@ -9,15 +9,14 @@ client_secret = os.getenv("Client-secret")
 polar_code = os.getenv("code")
 access_token = os.getenv("access_token")
 
-print(client_id, client_secret, polar_code)
-
-respons = requests.post(
-    "https://www.polaraccesslink.com/v3/users",
+respons = requests.get(
+    "https://www.polaraccesslink.com/v3/exercises",
     headers = {
         "Authorization": f"Bearer {access_token}"
     },
-    json={
-        "member-id": "aaron"
+    params={
+        "samples": "true",
+        "zones": "true"
     }
 )
 
