@@ -1,6 +1,7 @@
 import requests
 import os
 from dotenv import load_dotenv
+import json
 
 load_dotenv() 
 
@@ -20,5 +21,11 @@ respons = requests.get(
     }
 )
 
-print(respons.status_code)
-print(respons.text)
+api_respons = json.loads(respons.text)
+exercise = api_respons[0]
+samples = exercise["samples"]
+sample_list = samples[0]
+data = sample_list["data"]
+data_str = data.split(",")
+data_int = [int(item) for item in data_str]
+print(data_int)
