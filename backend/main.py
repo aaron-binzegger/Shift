@@ -21,6 +21,8 @@ respons = requests.get(
     }
 )
 
+print(respons.text)
+
 api_respons = json.loads(respons.text)
 exercise = api_respons[0]
 samples = exercise["samples"]
