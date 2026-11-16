@@ -2,6 +2,7 @@ import requests
 import os
 from dotenv import load_dotenv
 import json
+import sqlite3
 
 load_dotenv() 
 
@@ -21,13 +22,34 @@ respons = requests.get(
     }
 )
 
-print(respons.text)
-
+print("Status Code:", respons.status_code)
 api_respons = json.loads(respons.text)
-exercise = api_respons[0]
-samples = exercise["samples"]
-sample_list = samples[0]
-data = sample_list["data"]
-data_str = data.split(",")
-data_int = [int(item) for item in data_str]
-print(data_int)
+
+connection = sqlite3.connect('shift.db')
+cursor = connection.cursor()
+
+for exercise in api_respons:
+    ex_id = exercise ["id"]
+    start_time = exercise ["start_time"]
+    hr = exercise ["heart_rate"]
+    avg_hr = hr ["average"]
+    max_hr = hr ["maximum"]
+    hr_z = exercise ["heart_rate_zones"]
+    hr_zones = json.dumps(hr_z)
+    sample = exercise ["samples"]
+    data = sample [0]
+    hr_data = data ["data"]
+    
+
+    insert_query = """
+        INSERT OR IGNORE INTO trainings_data (id, start_time, avg_hr, max_hr, hr_zones, hr_samples)
+        VALUES (?,?,?,?,?,?)
+    """
+    cursor.execute(insert_query, (ex_id, start_time, avg_hr, max_hr, hr_zones, hr_data))
+
+connection.commit()
+connection.close()
+
+print("Succesful!")
+
+
